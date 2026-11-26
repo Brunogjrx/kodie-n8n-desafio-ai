@@ -1,0 +1,259 @@
+{
+  "name": "Resumo de Chamados com IA",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chamados",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Webhook - Novo chamado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "webhookId": "a1000000-0000-4000-8000-0000000000aa"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "texto",
+              "value": "={{ ($json.body.texto ?? $json.body.mensagem ?? $json.body.descricao ?? '').toString().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "b1000000-0000-4000-8000-000000000002",
+              "name": "cliente",
+              "value": "={{ $json.body.cliente ?? 'não informado' }}",
+              "type": "string"
+            },
+            {
+              "id": "b1000000-0000-4000-8000-000000000003",
+              "name": "recebido_em",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Edit Fields - Normalizar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/chamados/resumir",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ texto: $json.texto }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "HTTP Request - API de Resumo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "id": "c1000000-0000-4000-8000-000000000001",
+                    "leftValue": "={{ $json.prioridade }}",
+                    "rightValue": "alta",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "alta"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "id": "c1000000-0000-4000-8000-000000000002",
+                    "leftValue": "={{ $json.prioridade }}",
+                    "rightValue": "media",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "media"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "id": "c1000000-0000-4000-8000-000000000003",
+                    "leftValue": "={{ $json.prioridade }}",
+                    "rightValue": "baixa",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "baixa"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Switch - Prioridade",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [680, 180]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "d1000000-0000-4000-8000-000000000001", "name": "fila", "value": "URGENTE - atender em até 1h", "type": "string" },
+            { "id": "d1000000-0000-4000-8000-000000000002", "name": "notificar_equipe", "value": true, "type": "boolean" }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Fila Urgente (alta)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [920, 40]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "d1000000-0000-4000-8000-000000000003", "name": "fila", "value": "NORMAL - atender em até 8h", "type": "string" },
+            { "id": "d1000000-0000-4000-8000-000000000004", "name": "notificar_equipe", "value": false, "type": "boolean" }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Fila Normal (media)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [920, 180]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "d1000000-0000-4000-8000-000000000005", "name": "fila", "value": "BAIXA - atender em até 48h", "type": "string" },
+            { "id": "d1000000-0000-4000-8000-000000000006", "name": "notificar_equipe", "value": false, "type": "boolean" }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Fila Baixa (baixa)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [920, 320]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Respond - Sucesso",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1160, 180]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "e1000000-0000-4000-8000-000000000001", "name": "status", "value": "erro", "type": "string" },
+            { "id": "e1000000-0000-4000-8000-000000000002", "name": "mensagem", "value": "={{ $json.error?.message ?? 'Falha ao resumir o chamado' }}", "type": "string" },
+            { "id": "e1000000-0000-4000-8000-000000000003", "name": "texto_original", "value": "={{ $('Edit Fields - Normalizar').item.json.texto }}", "type": "string" },
+            { "id": "e1000000-0000-4000-8000-000000000004", "name": "registrado_em", "value": "={{ $now.toISO() }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "Registrar Falha",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [680, 460]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": { "responseCode": 502 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000010",
+      "name": "Respond - Erro",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [920, 460]
+    }
+  ],
+  "connections": {
+    "Webhook - Novo chamado": {
+      "main": [[{ "node": "Edit Fields - Normalizar", "type": "main", "index": 0 }]]
+    },
+    "Edit Fields - Normalizar": {
+      "main": [[{ "node": "HTTP Request - API de Resumo", "type": "main", "index": 0 }]]
+    },
+    "HTTP Request - API de Resumo": {
+      "main": [
+        [{ "node": "Switch - Prioridade", "type": "main", "index": 0 }],
+        [{ "node": "Registrar Falha", "type": "main", "index": 0 }]
+      ]
+    },
+    "Switch - Prioridade": {
+      "main": [
+        [{ "node": "Fila Urgente (alta)", "type": "main", "index": 0 }],
+        [{ "node": "Fila Normal (media)", "type": "main", "index": 0 }],
+        [{ "node": "Fila Baixa (baixa)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Fila Urgente (alta)": {
+      "main": [[{ "node": "Respond - Sucesso", "type": "main", "index": 0 }]]
+    },
+    "Fila Normal (media)": {
+      "main": [[{ "node": "Respond - Sucesso", "type": "main", "index": 0 }]]
+    },
+    "Fila Baixa (baixa)": {
+      "main": [[{ "node": "Respond - Sucesso", "type": "main", "index": 0 }]]
+    },
+    "Registrar Falha": {
+      "main": [[{ "node": "Respond - Erro", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

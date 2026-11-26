@@ -1,0 +1,127 @@
+[
+  {
+    "caso": "alta - sistema fora do ar",
+    "entrada": "URGENTE: o PDV das 3 lojas parou de funcionar às 9h, aparece 'falha de conexão com o servidor'. Reiniciamos os computadores e o roteador e nada. Estamos sem vender nada desde então.",
+    "status": 200,
+    "saida": {
+      "titulo": "PDV fora do ar em três lojas por falha de conexão",
+      "resumo": "O ponto de venda das três lojas está inoperante desde as 9h com falha de conexão com o servidor, impedindo todas as vendas.",
+      "categoria": "tecnico",
+      "prioridade": "alta",
+      "sentimento_cliente": "negativo",
+      "problema_principal": "Falha de conexão com o servidor impedindo o funcionamento do PDV em três lojas.",
+      "passos_ja_tentados": [
+        "Reiniciar os computadores",
+        "Reiniciar o roteador"
+      ],
+      "informacoes_faltantes": [
+        "Endereço IP ou identificação das lojas afetadas",
+        "Mensagem de erro exata exibida no terminal"
+      ],
+      "proxima_acao_sugerida": "Verificar o status do servidor central e a conectividade de rede com as três lojas.",
+      "justificativa_prioridade": "Cliente totalmente impedido de vender em várias unidades com sistema fora do ar.",
+      "modelo": "gemini-3.5-flash-lite",
+      "tamanho_original": 181,
+      "tamanho_resumo": 123
+    }
+  },
+  {
+    "caso": "alta - cobrança duplicada",
+    "entrada": "Fui cobrado duas vezes no cartão pela mensalidade de novembro (R$ 289,90 cada). Preciso do estorno, minha fatura fecha amanhã. Contrato 44821.",
+    "status": 200,
+    "saida": {
+      "titulo": "Cobrança em duplicidade na mensalidade",
+      "resumo": "O cliente relata duas cobranças no cartão referentes à mensalidade de novembro, com vencimento da fatura amanhã, e solicita estorno.",
+      "categoria": "financeiro",
+      "prioridade": "alta",
+      "sentimento_cliente": "negativo",
+      "problema_principal": "Cobrança em duplicidade da mensalidade de novembro.",
+      "passos_ja_tentados": [],
+      "informacoes_faltantes": [
+        "Comprovante ou print da fatura com as cobranças duplicadas"
+      ],
+      "proxima_acao_sugerida": "Verificar no sistema de pagamentos a existência da cobrança dupla para o contrato 44821 e iniciar o processo de estorno.",
+      "justificativa_prioridade": "Pagamento cobrado em duplicidade e prazo citado para fechamento de fatura amanhã.",
+      "modelo": "gemini-3.5-flash-lite",
+      "tamanho_original": 142,
+      "tamanho_resumo": 132
+    }
+  },
+  {
+    "caso": "media - funcionalidade com contorno",
+    "entrada": "O relatório de vendas em PDF está saindo em branco. Consigo exportar em Excel normalmente, mas o financeiro prefere o PDF. Acontece só comigo, o meu colega gera normal.",
+    "status": 200,
+    "saida": {
+      "titulo": "Relatório de vendas em PDF sai em branco",
+      "resumo": "O cliente relata que o relatório de vendas exportado em PDF é gerado em branco, embora a exportação em Excel funcione normalmente. O problema ocorre apenas com ele, enquanto um colega consegue gerar o arquivo sem falhas.",
+      "categoria": "tecnico",
+      "prioridade": "media",
+      "sentimento_cliente": "neutro",
+      "problema_principal": "Falha na geração do relatório em PDF para um único usuário.",
+      "passos_ja_tentados": [],
+      "informacoes_faltantes": [
+        "Qual navegador ou sistema operacional o cliente está usando",
+        "Versão do sistema e print da tela gerada"
+      ],
+      "proxima_acao_sugerida": "Verificar se há divergência de permissões, navegador ou versão de cache entre o usuário afetado e o colega.",
+      "justificativa_prioridade": "Uma funcionalidade importante falha, mas existe um contorno (exportar em Excel) e apenas um usuário está afetado.",
+      "modelo": "gemini-3.5-flash-lite",
+      "tamanho_original": 168,
+      "tamanho_resumo": 220
+    }
+  },
+  {
+    "caso": "baixa - dúvida",
+    "entrada": "Olá, onde eu altero o logotipo que aparece nas notas enviadas por e-mail? Procurei nas configurações e não achei.",
+    "status": 200,
+    "saida": {
+      "titulo": "Dúvida sobre alteração de logotipo nas notas fiscais",
+      "resumo": "O cliente quer saber onde alterar o logotipo que aparece nas notas enviadas por e-mail, pois não encontrou a opção nas configurações.",
+      "categoria": "duvida",
+      "prioridade": "baixa",
+      "sentimento_cliente": "neutro",
+      "problema_principal": "Dificuldade em localizar a configuração para alterar o logotipo das notas fiscais.",
+      "passos_ja_tentados": [
+        "Busca nas configurações do sistema"
+      ],
+      "informacoes_faltantes": [],
+      "proxima_acao_sugerida": "Informar ao cliente o caminho exato no menu onde o logotipo pode ser alterado.",
+      "justificativa_prioridade": "Trata-se de uma dúvida de uso que não impede o funcionamento do sistema.",
+      "modelo": "gemini-3.5-flash-lite",
+      "tamanho_original": 113,
+      "tamanho_resumo": 133
+    }
+  },
+  {
+    "caso": "ambíguo",
+    "entrada": "Não está funcionando direito de novo. Vê isso aí pra mim por favor.",
+    "status": 200,
+    "saida": {
+      "titulo": "Sistema não funciona direito",
+      "resumo": "O cliente relata que o sistema voltou a apresentar falhas de funcionamento.",
+      "categoria": "tecnico",
+      "prioridade": "media",
+      "sentimento_cliente": "negativo",
+      "problema_principal": "Sistema não funciona corretamente.",
+      "passos_ja_tentados": [],
+      "informacoes_faltantes": [
+        "Qual erro exato está ocorrendo",
+        "Qual funcionalidade ou tela apresenta o problema",
+        "Prints ou mensagens de erro"
+      ],
+      "proxima_acao_sugerida": "Entrar em contato com o cliente para solicitar detalhes sobre a falha.",
+      "justificativa_prioridade": "Chamado vago com funcionalidade apresentando falha, mas sem detalhamento de bloqueio total ou prazo crítico.",
+      "modelo": "gemini-3.5-flash-lite",
+      "tamanho_original": 67,
+      "tamanho_resumo": 75
+    }
+  },
+  {
+    "caso": "sem sentido - deve retornar 422",
+    "entrada": "asdkjh qwe zxc 123 lorem ipsum blablabla",
+    "status": 422,
+    "saida": {
+      "detail": "O texto enviado não parece ser um chamado de suporte."
+    }
+  }
+]

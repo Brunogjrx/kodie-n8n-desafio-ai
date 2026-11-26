@@ -1,0 +1,8 @@
+[
+  { "caso": "alta - sistema fora do ar", "texto": "URGENTE: o PDV das 3 lojas parou de funcionar às 9h, aparece 'falha de conexão com o servidor'. Reiniciamos os computadores e o roteador e nada. Estamos sem vender nada desde então." },
+  { "caso": "alta - cobrança duplicada", "texto": "Fui cobrado duas vezes no cartão pela mensalidade de novembro (R$ 289,90 cada). Preciso do estorno, minha fatura fecha amanhã. Contrato 44821." },
+  { "caso": "media - funcionalidade com contorno", "texto": "O relatório de vendas em PDF está saindo em branco. Consigo exportar em Excel normalmente, mas o financeiro prefere o PDF. Acontece só comigo, o meu colega gera normal." },
+  { "caso": "baixa - dúvida", "texto": "Olá, onde eu altero o logotipo que aparece nas notas enviadas por e-mail? Procurei nas configurações e não achei." },
+  { "caso": "ambíguo", "texto": "Não está funcionando direito de novo. Vê isso aí pra mim por favor." },
+  { "caso": "sem sentido - deve retornar 422", "texto": "asdkjh qwe zxc 123 lorem ipsum blablabla" }
+]
