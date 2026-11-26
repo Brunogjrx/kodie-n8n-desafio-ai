@@ -8,7 +8,7 @@ Uma API em FastAPI recebe o texto de um chamado de suporte, usa o **Google Gemin
 
 ## 1. Apresentação da ideia
 
-> ✏️ **TODO (escreva com suas palavras, 3 ou 4 frases):** de onde veio a ideia. Exemplo de linha: uma experiência sua ou de alguém próximo com uma central de atendimento, chamados longos e confusos, o tempo perdido lendo mensagens inteiras antes de entender o problema.
+A ideia surgiu da necessidade de agilizar a triagem em ambientes com muitos chamados e pouca capacidade para ler cada mensagem com calma. Este projeto transforma pedidos em texto livre em dados estruturados, atribui prioridade e sugere um setor responsável. A automação no n8n facilita uma primeira organização rápida, enquanto a API mantém a classificação centralizada e validada.
 
 ## 2. Problema escolhido
 
