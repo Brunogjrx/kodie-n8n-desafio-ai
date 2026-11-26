@@ -1,1157 +1,454 @@
 {
-    "id": "kodieClassifier01",
-    "name": "Classificador de mensagens (Kodie)",
-    "nodes": [
-        {
-            "parameters": {
-                "httpMethod": "POST",
-                "path": "mensagem",
-                "responseMode": "lastNode",
-                "options": {}
-            },
-            "name": "Webhook",
-            "type": "n8n-nodes-base.webhook",
-            "typeVersion": 2,
-            "position": [
-                0,
-                300
-            ],
-            "webhookId": "5b0d6f0e-6b1e-4c53-9d5e-0c1b6f2a7e11"
-        },
-        {
-            "parameters": {
-                "assignments": {
-                    "assignments": [
-                        {
-                            "id": "a1",
-                            "name": "message",
-                            "value": "={{ $json.body.message }}",
-                            "type": "string"
-                        },
-                        {
-                            "id": "a2",
-                            "name": "customer_name",
-                            "value": "={{ $json.body.customer_name ?? '' }}",
-                            "type": "string"
-                        },
-                        {
-                            "id": "a3",
-                            "name": "channel",
-                            "value": "={{ $json.body.channel ?? 'webhook' }}",
-                            "type": "string"
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "name": "Normalizar entrada",
-            "type": "n8n-nodes-base.set",
-            "typeVersion": 3.4,
-            "position": [
-                220,
-                300
-            ]
-        },
-        {
-            "parameters": {
-                "method": "POST",
-                "url": "http://api:8000/classify",
-                "sendBody": true,
-                "specifyBody": "json",
-                "jsonBody": "={{ JSON.stringify({ message: $json.message, customer_name: $json.customer_name || null, channel: $json.channel }) }}",
-                "options": {
-                    "timeout": 150000
-                }
-            },
-            "name": "Classificar mensagem (API + IA)",
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                440,
-                300
-            ],
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "assignments": {
-                    "assignments": [
-                        {
-                            "id": "e1",
-                            "name": "category",
-                            "value": "outros",
-                            "type": "string"
-                        },
-                        {
-                            "id": "e2",
-                            "name": "priority",
-                            "value": "media",
-                            "type": "string"
-                        },
-                        {
-                            "id": "e3",
-                            "name": "department",
-                            "value": "atendimento",
-                            "type": "string"
-                        },
-                        {
-                            "id": "e4",
-                            "name": "sentiment",
-                            "value": "neutro",
-                            "type": "string"
-                        },
-                        {
-                            "id": "e5",
-                            "name": "summary",
-                            "value": "Falha ao classificar a mensagem.",
-                            "type": "string"
-                        },
-                        {
-                            "id": "e6",
-                            "name": "confidence",
-                            "value": 0,
-                            "type": "number"
-                        },
-                        {
-                            "id": "e7",
-                            "name": "needs_human_review",
-                            "value": true,
-                            "type": "boolean"
-                        },
-                        {
-                            "id": "e8",
-                            "name": "review_reason",
-                            "value": "={{ 'Erro na API de classificação: ' + ($json.error?.message ?? 'desconhecido') }}",
-                            "type": "string"
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "name": "Preparar erro",
-            "type": "n8n-nodes-base.set",
-            "typeVersion": 3.4,
-            "position": [
-                700,
-                560
-            ]
-        },
-        {
-            "parameters": {
-                "rules": {
-                    "values": [
-                        {
-                            "conditions": {
-                                "options": {
-                                    "caseSensitive": true,
-                                    "leftValue": "",
-                                    "typeValidation": "strict",
-                                    "version": 2
-                                },
-                                "conditions": [
-                                    {
-                                        "id": "c-review",
-                                        "leftValue": "={{ $json.needs_human_review }}",
-                                        "operator": {
-                                            "type": "boolean",
-                                            "operation": "true",
-                                            "singleValue": true
-                                        }
-                                    }
-                                ],
-                                "combinator": "and"
-                            },
-                            "renameOutput": true,
-                            "outputKey": "Revisão humana"
-                        },
-                        {
-                            "conditions": {
-                                "options": {
-                                    "caseSensitive": true,
-                                    "leftValue": "",
-                                    "typeValidation": "strict",
-                                    "version": 2
-                                },
-                                "conditions": [
-                                    {
-                                        "id": "c-atendimento",
-                                        "leftValue": "={{ $json.department }}",
-                                        "operator": {
-                                            "type": "string",
-                                            "operation": "equals"
-                                        },
-                                        "rightValue": "atendimento"
-                                    }
-                                ],
-                                "combinator": "and"
-                            },
-                            "renameOutput": true,
-                            "outputKey": "atendimento"
-                        },
-                        {
-                            "conditions": {
-                                "options": {
-                                    "caseSensitive": true,
-                                    "leftValue": "",
-                                    "typeValidation": "strict",
-                                    "version": 2
-                                },
-                                "conditions": [
-                                    {
-                                        "id": "c-financeiro",
-                                        "leftValue": "={{ $json.department }}",
-                                        "operator": {
-                                            "type": "string",
-                                            "operation": "equals"
-                                        },
-                                        "rightValue": "financeiro"
-                                    }
-                                ],
-                                "combinator": "and"
-                            },
-                            "renameOutput": true,
-                            "outputKey": "financeiro"
-                        },
-                        {
-                            "conditions": {
-                                "options": {
-                                    "caseSensitive": true,
-                                    "leftValue": "",
-                                    "typeValidation": "strict",
-                                    "version": 2
-                                },
-                                "conditions": [
-                                    {
-                                        "id": "c-suporte_tecnico",
-                                        "leftValue": "={{ $json.department }}",
-                                        "operator": {
-                                            "type": "string",
-                                            "operation": "equals"
-                                        },
-                                        "rightValue": "suporte_tecnico"
-                                    }
-                                ],
-                                "combinator": "and"
-                            },
-                            "renameOutput": true,
-                            "outputKey": "suporte_tecnico"
-                        },
-                        {
-                            "conditions": {
-                                "options": {
-                                    "caseSensitive": true,
-                                    "leftValue": "",
-                                    "typeValidation": "strict",
-                                    "version": 2
-                                },
-                                "conditions": [
-                                    {
-                                        "id": "c-comercial",
-                                        "leftValue": "={{ $json.department }}",
-                                        "operator": {
-                                            "type": "string",
-                                            "operation": "equals"
-                                        },
-                                        "rightValue": "comercial"
-                                    }
-                                ],
-                                "combinator": "and"
-                            },
-                            "renameOutput": true,
-                            "outputKey": "comercial"
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "name": "Rotear por setor",
-            "type": "n8n-nodes-base.switch",
-            "typeVersion": 3.2,
-            "position": [
-                700,
-                260
-            ]
-        },
-        {
-            "parameters": {
-                "operation": "append",
-                "documentId": {
-                    "__rl": true,
-                    "value": "={{ $env.GOOGLE_SHEET_ID }}",
-                    "mode": "id"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "value": "revisao_humana",
-                    "mode": "name"
-                },
-                "columns": {
-                    "mappingMode": "defineBelow",
-                    "value": {
-                        "data_hora": "={{ $now.format('yyyy-MM-dd HH:mm:ss') }}",
-                        "cliente": "={{ $('Normalizar entrada').item.json.customer_name }}",
-                        "canal": "={{ $('Normalizar entrada').item.json.channel }}",
-                        "mensagem": "={{ $('Normalizar entrada').item.json.message }}",
-                        "categoria": "={{ $json.category }}",
-                        "prioridade": "={{ $json.priority }}",
-                        "setor": "={{ $json.department }}",
-                        "sentimento": "={{ $json.sentiment }}",
-                        "resumo": "={{ $json.summary }}",
-                        "confianca": "={{ $json.confidence }}",
-                        "revisao_humana": "={{ $json.needs_human_review }}",
-                        "motivo_revisao": "={{ $json.review_reason }}"
-                    },
-                    "matchingColumns": [],
-                    "schema": [
-                        {
-                            "id": "data_hora",
-                            "displayName": "data_hora",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "cliente",
-                            "displayName": "cliente",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "canal",
-                            "displayName": "canal",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "mensagem",
-                            "displayName": "mensagem",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "categoria",
-                            "displayName": "categoria",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "prioridade",
-                            "displayName": "prioridade",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "setor",
-                            "displayName": "setor",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "sentimento",
-                            "displayName": "sentimento",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "resumo",
-                            "displayName": "resumo",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "confianca",
-                            "displayName": "confianca",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "revisao_humana",
-                            "displayName": "revisao_humana",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "motivo_revisao",
-                            "displayName": "motivo_revisao",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "name": "Planilha: Revisão humana",
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.5,
-            "position": [
-                1000,
-                0
-            ],
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "",
-                    "name": "Google Sheets account"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "operation": "append",
-                "documentId": {
-                    "__rl": true,
-                    "value": "={{ $env.GOOGLE_SHEET_ID }}",
-                    "mode": "id"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "value": "atendimento",
-                    "mode": "name"
-                },
-                "columns": {
-                    "mappingMode": "defineBelow",
-                    "value": {
-                        "data_hora": "={{ $now.format('yyyy-MM-dd HH:mm:ss') }}",
-                        "cliente": "={{ $('Normalizar entrada').item.json.customer_name }}",
-                        "canal": "={{ $('Normalizar entrada').item.json.channel }}",
-                        "mensagem": "={{ $('Normalizar entrada').item.json.message }}",
-                        "categoria": "={{ $json.category }}",
-                        "prioridade": "={{ $json.priority }}",
-                        "setor": "={{ $json.department }}",
-                        "sentimento": "={{ $json.sentiment }}",
-                        "resumo": "={{ $json.summary }}",
-                        "confianca": "={{ $json.confidence }}",
-                        "revisao_humana": "={{ $json.needs_human_review }}",
-                        "motivo_revisao": "={{ $json.review_reason }}"
-                    },
-                    "matchingColumns": [],
-                    "schema": [
-                        {
-                            "id": "data_hora",
-                            "displayName": "data_hora",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "cliente",
-                            "displayName": "cliente",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "canal",
-                            "displayName": "canal",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "mensagem",
-                            "displayName": "mensagem",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "categoria",
-                            "displayName": "categoria",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "prioridade",
-                            "displayName": "prioridade",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "setor",
-                            "displayName": "setor",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "sentimento",
-                            "displayName": "sentimento",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "resumo",
-                            "displayName": "resumo",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "confianca",
-                            "displayName": "confianca",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "revisao_humana",
-                            "displayName": "revisao_humana",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "motivo_revisao",
-                            "displayName": "motivo_revisao",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "name": "Planilha: atendimento",
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.5,
-            "position": [
-                1000,
-                180
-            ],
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "",
-                    "name": "Google Sheets account"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "operation": "append",
-                "documentId": {
-                    "__rl": true,
-                    "value": "={{ $env.GOOGLE_SHEET_ID }}",
-                    "mode": "id"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "value": "financeiro",
-                    "mode": "name"
-                },
-                "columns": {
-                    "mappingMode": "defineBelow",
-                    "value": {
-                        "data_hora": "={{ $now.format('yyyy-MM-dd HH:mm:ss') }}",
-                        "cliente": "={{ $('Normalizar entrada').item.json.customer_name }}",
-                        "canal": "={{ $('Normalizar entrada').item.json.channel }}",
-                        "mensagem": "={{ $('Normalizar entrada').item.json.message }}",
-                        "categoria": "={{ $json.category }}",
-                        "prioridade": "={{ $json.priority }}",
-                        "setor": "={{ $json.department }}",
-                        "sentimento": "={{ $json.sentiment }}",
-                        "resumo": "={{ $json.summary }}",
-                        "confianca": "={{ $json.confidence }}",
-                        "revisao_humana": "={{ $json.needs_human_review }}",
-                        "motivo_revisao": "={{ $json.review_reason }}"
-                    },
-                    "matchingColumns": [],
-                    "schema": [
-                        {
-                            "id": "data_hora",
-                            "displayName": "data_hora",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "cliente",
-                            "displayName": "cliente",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "canal",
-                            "displayName": "canal",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "mensagem",
-                            "displayName": "mensagem",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "categoria",
-                            "displayName": "categoria",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "prioridade",
-                            "displayName": "prioridade",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "setor",
-                            "displayName": "setor",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "sentimento",
-                            "displayName": "sentimento",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "resumo",
-                            "displayName": "resumo",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "confianca",
-                            "displayName": "confianca",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "revisao_humana",
-                            "displayName": "revisao_humana",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "motivo_revisao",
-                            "displayName": "motivo_revisao",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "name": "Planilha: financeiro",
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.5,
-            "position": [
-                1000,
-                360
-            ],
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "",
-                    "name": "Google Sheets account"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "operation": "append",
-                "documentId": {
-                    "__rl": true,
-                    "value": "={{ $env.GOOGLE_SHEET_ID }}",
-                    "mode": "id"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "value": "suporte_tecnico",
-                    "mode": "name"
-                },
-                "columns": {
-                    "mappingMode": "defineBelow",
-                    "value": {
-                        "data_hora": "={{ $now.format('yyyy-MM-dd HH:mm:ss') }}",
-                        "cliente": "={{ $('Normalizar entrada').item.json.customer_name }}",
-                        "canal": "={{ $('Normalizar entrada').item.json.channel }}",
-                        "mensagem": "={{ $('Normalizar entrada').item.json.message }}",
-                        "categoria": "={{ $json.category }}",
-                        "prioridade": "={{ $json.priority }}",
-                        "setor": "={{ $json.department }}",
-                        "sentimento": "={{ $json.sentiment }}",
-                        "resumo": "={{ $json.summary }}",
-                        "confianca": "={{ $json.confidence }}",
-                        "revisao_humana": "={{ $json.needs_human_review }}",
-                        "motivo_revisao": "={{ $json.review_reason }}"
-                    },
-                    "matchingColumns": [],
-                    "schema": [
-                        {
-                            "id": "data_hora",
-                            "displayName": "data_hora",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "cliente",
-                            "displayName": "cliente",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "canal",
-                            "displayName": "canal",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "mensagem",
-                            "displayName": "mensagem",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "categoria",
-                            "displayName": "categoria",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "prioridade",
-                            "displayName": "prioridade",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "setor",
-                            "displayName": "setor",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "sentimento",
-                            "displayName": "sentimento",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "resumo",
-                            "displayName": "resumo",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "confianca",
-                            "displayName": "confianca",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "revisao_humana",
-                            "displayName": "revisao_humana",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "motivo_revisao",
-                            "displayName": "motivo_revisao",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "name": "Planilha: suporte_tecnico",
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.5,
-            "position": [
-                1000,
-                540
-            ],
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "",
-                    "name": "Google Sheets account"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "operation": "append",
-                "documentId": {
-                    "__rl": true,
-                    "value": "={{ $env.GOOGLE_SHEET_ID }}",
-                    "mode": "id"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "value": "comercial",
-                    "mode": "name"
-                },
-                "columns": {
-                    "mappingMode": "defineBelow",
-                    "value": {
-                        "data_hora": "={{ $now.format('yyyy-MM-dd HH:mm:ss') }}",
-                        "cliente": "={{ $('Normalizar entrada').item.json.customer_name }}",
-                        "canal": "={{ $('Normalizar entrada').item.json.channel }}",
-                        "mensagem": "={{ $('Normalizar entrada').item.json.message }}",
-                        "categoria": "={{ $json.category }}",
-                        "prioridade": "={{ $json.priority }}",
-                        "setor": "={{ $json.department }}",
-                        "sentimento": "={{ $json.sentiment }}",
-                        "resumo": "={{ $json.summary }}",
-                        "confianca": "={{ $json.confidence }}",
-                        "revisao_humana": "={{ $json.needs_human_review }}",
-                        "motivo_revisao": "={{ $json.review_reason }}"
-                    },
-                    "matchingColumns": [],
-                    "schema": [
-                        {
-                            "id": "data_hora",
-                            "displayName": "data_hora",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "cliente",
-                            "displayName": "cliente",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "canal",
-                            "displayName": "canal",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "mensagem",
-                            "displayName": "mensagem",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "categoria",
-                            "displayName": "categoria",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "prioridade",
-                            "displayName": "prioridade",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "setor",
-                            "displayName": "setor",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "sentimento",
-                            "displayName": "sentimento",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "resumo",
-                            "displayName": "resumo",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "confianca",
-                            "displayName": "confianca",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "revisao_humana",
-                            "displayName": "revisao_humana",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "motivo_revisao",
-                            "displayName": "motivo_revisao",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "name": "Planilha: comercial",
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.5,
-            "position": [
-                1000,
-                720
-            ],
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "",
-                    "name": "Google Sheets account"
-                }
-            }
-        }
-    ],
-    "connections": {
-        "Webhook": {
-            "main": [
-                [
-                    {
-                        "node": "Normalizar entrada",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Normalizar entrada": {
-            "main": [
-                [
-                    {
-                        "node": "Classificar mensagem (API + IA)",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Classificar mensagem (API + IA)": {
-            "main": [
-                [
-                    {
-                        "node": "Rotear por setor",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Preparar erro",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Preparar erro": {
-            "main": [
-                [
-                    {
-                        "node": "Planilha: Revisão humana",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Rotear por setor": {
-            "main": [
-                [
-                    {
-                        "node": "Planilha: Revisão humana",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Planilha: atendimento",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Planilha: financeiro",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Planilha: suporte_tecnico",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Planilha: comercial",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        }
+  "id": "kodieClassifier01",
+  "name": "Classificador de mensagens (Kodie)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mensagem",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "w1000000-0000-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "webhookId": "5b0d6f0e-6b1e-4c53-9d5e-0c1b6f2a7e11"
     },
-    "active": false,
-    "settings": {
-        "executionOrder": "v1"
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "texto",
+              "value": "={{ ($json.body.texto ?? $json.body.message ?? $json.body.mensagem ?? $json.body.descricao ?? '').toString().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "customer_name",
+              "value": "={{ $json.body.customer_name ?? $json.body.cliente ?? 'não informado' }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "channel",
+              "value": "={{ $json.body.channel ?? $json.body.canal ?? 'webhook' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "w1000000-0000-4000-8000-000000000002",
+      "name": "Normalizar entrada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/chamados/resumir",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ texto: $json.texto }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "w1000000-0000-4000-8000-000000000003",
+      "name": "Resumir chamado (API + IA)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-alta",
+                    "leftValue": "={{ $json.prioridade }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "alta"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "alta"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-media",
+                    "leftValue": "={{ $json.prioridade }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "media"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "media"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-baixa",
+                    "leftValue": "={{ $json.prioridade }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "baixa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "baixa"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "w1000000-0000-4000-8000-000000000004",
+      "name": "Rotear por prioridade",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [680, 180]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "fila",
+              "value": "URGENTE - atender em até 1h",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "notificar_equipe",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "f3",
+              "name": "cliente",
+              "value": "={{ $('Normalizar entrada').item.json.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "canal",
+              "value": "={{ $('Normalizar entrada').item.json.channel }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "w1000000-0000-4000-8000-000000000005",
+      "name": "Fila Urgente (alta)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 40]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5",
+              "name": "fila",
+              "value": "NORMAL - atender em até 8h",
+              "type": "string"
+            },
+            {
+              "id": "f6",
+              "name": "notificar_equipe",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "f7",
+              "name": "cliente",
+              "value": "={{ $('Normalizar entrada').item.json.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "f8",
+              "name": "canal",
+              "value": "={{ $('Normalizar entrada').item.json.channel }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "w1000000-0000-4000-8000-000000000006",
+      "name": "Fila Normal (media)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 200]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f9",
+              "name": "fila",
+              "value": "BAIXA - atender em até 48h",
+              "type": "string"
+            },
+            {
+              "id": "f10",
+              "name": "notificar_equipe",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "f11",
+              "name": "cliente",
+              "value": "={{ $('Normalizar entrada').item.json.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "f12",
+              "name": "canal",
+              "value": "={{ $('Normalizar entrada').item.json.channel }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "w1000000-0000-4000-8000-000000000007",
+      "name": "Fila Baixa (baixa)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [940, 360]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "w1000000-0000-4000-8000-000000000008",
+      "name": "Respond - Sucesso",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1180, 200]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "status",
+              "value": "erro",
+              "type": "string"
+            },
+            {
+              "id": "e2",
+              "name": "mensagem",
+              "value": "={{ $json.error?.message ?? 'Falha ao resumir o chamado' }}",
+              "type": "string"
+            },
+            {
+              "id": "e3",
+              "name": "texto_original",
+              "value": "={{ $('Normalizar entrada').item.json.texto }}",
+              "type": "string"
+            },
+            {
+              "id": "e4",
+              "name": "registrado_em",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "w1000000-0000-4000-8000-000000000009",
+      "name": "Preparar erro",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [680, 500]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "w1000000-0000-4000-8000-000000000010",
+      "name": "Respond - Erro",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [940, 500]
     }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalizar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar entrada": {
+      "main": [
+        [
+          {
+            "node": "Resumir chamado (API + IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumir chamado (API + IA)": {
+      "main": [
+        [
+          {
+            "node": "Rotear por prioridade",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rotear por prioridade": {
+      "main": [
+        [
+          {
+            "node": "Fila Urgente (alta)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fila Normal (media)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fila Baixa (baixa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila Urgente (alta)": {
+      "main": [
+        [
+          {
+            "node": "Respond - Sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila Normal (media)": {
+      "main": [
+        [
+          {
+            "node": "Respond - Sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila Baixa (baixa)": {
+      "main": [
+        [
+          {
+            "node": "Respond - Sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar erro": {
+      "main": [
+        [
+          {
+            "node": "Respond - Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
 }
